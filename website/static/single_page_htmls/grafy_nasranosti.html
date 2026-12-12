@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expedice Mars 2026 – Analýza nasranosti v komunikaci</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #ef4444;
+      --chart-2: #38bdf8;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #64748b;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --chart-1: #dc2626;
+        --chart-2: #0284c7;
+      }
+    }
+
+    .btn-seg {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-seg.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .bar-row {
+      transition: background-color 0.12s ease;
+    }
+    .bar-row:hover {
+      background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+    .tooltip-box {
+      pointer-events: none;
+      transition: opacity 0.1s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
+          Expedice Mars 2026 • 7. 12. – 11. 12. 2026
+        </div>
+        <h1 class="text-2xl font-bold mt-1">Analýza nasranosti v komunikaci</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Sémantická + lexikální analýza 1 710 chatových zpráv (bez connect/disconnect logů; podepsané zprávy přiřazeny skutečnému autorovi).
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
+          <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
+          Posádka (878 zpráv)
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
+          <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
+          EMMC (832 zpráv)
+        </span>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Celková nasranost Posádky</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums" style="color: var(--chart-1)">1 373,5</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">průměr 1,56 / 10 na zprávu</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Celková nasranost EMMC</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums" style="color: var(--chart-2)">370,3</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">průměr 0,45 / 10 na zprávu</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Nejkritičtější moment</div>
+        <div class="text-lg font-bold mt-1">Út 8. 12. 20:00</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Rover + „RADU NEBO ČEKEJ ZRADU“</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Šampion / Nevyšší průměr</div>
+        <div class="text-lg font-bold mt-1">Mikuláš / Klára</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">664,8 bodů / 1,93 na zprávu</div>
+      </div>
+    </section>
+
+    <!-- Chart 1: Time Series -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">1. Vývoj míry nasranosti v čase (Posádka vs. EMMC)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Agregováno po 2hodinových intervalech. Najeď myší na graf pro detail a nejvýraznější hlášky v daném okně.
+          </p>
+        </div>
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 text-xs self-start">
+          <button id="ts-mode-sum" class="btn-seg active px-3 py-1 rounded-md font-medium">Kompletní míra (součet)</button>
+          <button id="ts-mode-avg" class="btn-seg px-3 py-1 rounded-md font-medium text-[var(--muted-foreground)]">Průměr na zprávu</button>
+        </div>
+      </div>
+
+      <div class="relative w-full">
+        <svg id="ts-svg" class="w-full h-auto block select-none" viewBox="0 0 960 340"></svg>
+        <div id="ts-tooltip" class="tooltip-box opacity-0 absolute top-2 left-2 z-20 max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-lg p-3 text-xs space-y-1.5"></div>
+      </div>
+
+      <!-- Key Spikes Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)] text-xs">
+        <div class="p-2 rounded-md bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold">Út 8. 12. 20:00 (149,5 / 58,9)</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Rover, motory, „dik za nic“, „nebudte drzi“, „RADU NEBO ČEKEJ ZRADU“</div>
+        </div>
+        <div class="p-2 rounded-md bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold">St 9. 12. 10:00 (141,8 / 17,4)</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">I2C peklo před výstupem na Mars („ty GND JSOU PROPOJENÉ“), výpadek mikrofonu</div>
+        </div>
+        <div class="p-2 rounded-md bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold">Čt 10. 12. 01:30 (13,2 / 50,0)</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Noční krize pláště — 6× „potvrďte spojení“ + kritický ECLSS alarm</div>
+        </div>
+        <div class="p-2 rounded-md bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold">Čt 10. 12. 18:00 (90,7 / 22,2)</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Kolektivní vzpoura kvůli brzké večeři („Proč tak brzo?“) + krize oxygenátoru</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart 2: People Bar Chart -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">2. Srovnání lidí podle míry nasranosti</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Účastníci s alespoň 5 zprávami. Kliknutím nebo najetím na řádek zobrazíš nejvýraznější citaci.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5">
+            <button data-metric="total_score" class="metric-btn btn-seg active px-2.5 py-1 rounded-md font-medium">Celková</button>
+            <button data-metric="avg_score" class="metric-btn btn-seg px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">Průměr / zpráva</button>
+            <button data-metric="frust_pct" class="metric-btn btn-seg px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">% nasraných</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5">
+            <button data-team="all" class="team-btn btn-seg active px-2.5 py-1 rounded-md font-medium">Všichni</button>
+            <button data-team="Posádka" class="team-btn btn-seg px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">Posádka</button>
+            <button data-team="EMMC" class="team-btn btn-seg px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">EMMC</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div id="bar-container" class="lg:col-span-2 space-y-1.5"></div>
+        <div id="person-detail" class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-4 space-y-2.5 text-xs sticky top-4">
+          <div class="text-[var(--muted-foreground)] uppercase tracking-wider font-medium">Detail účastníka</div>
+          <div id="pd-body" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DATA = {
+      bins: [
+        {start:"2026-12-07 06:00",label:"07.12. 06:00",pos_sum:0.0,emmc_sum:0.0,pos_avg:0.0,emmc_avg:0.0,pos_count:2,emmc_count:5,top_pos:"",top_emmc:""},
+        {start:"2026-12-07 08:00",label:"07.12. 08:00",pos_sum:17.2,emmc_sum:2.5,pos_avg:0.96,emmc_avg:0.12,pos_count:18,emmc_count:20,top_pos:"Klára: biosklad jsme již velmi důkladně prohledali. (doufáme, že do vesmíru létají balíčky s krycími sklíčky)",top_emmc:""},
+        {start:"2026-12-07 10:00",label:"07.12. 10:00",pos_sum:0.0,emmc_sum:0.0,pos_avg:0.0,emmc_avg:0.0,pos_count:3,emmc_count:4,top_pos:"",top_emmc:""},
+        {start:"2026-12-07 12:00",label:"07.12. 12:00",pos_sum:3.0,emmc_sum:0.0,pos_avg:0.6,emmc_avg:0.0,pos_count:5,emmc_count:2,top_pos:"",top_emmc:""},
+        {start:"2026-12-07 14:00",label:"07.12. 14:00",pos_sum:7.0,emmc_sum:0.0,pos_avg:0.78,emmc_avg:0.0,pos_count:9,emmc_count:7,top_pos:"Ema: Šmouly už jsme slyšeli nejmíň dvacetkrát...",top_emmc:""},
+        {start:"2026-12-07 16:00",label:"07.12. 16:00",pos_sum:3.8,emmc_sum:0.0,pos_avg:0.63,emmc_avg:0.0,pos_count:6,emmc_count:3,top_pos:"",top_emmc:""},
+        {start:"2026-12-07 18:00",label:"07.12. 18:00",pos_sum:9.0,emmc_sum:7.7,pos_avg:0.6,emmc_avg:0.35,pos_count:15,emmc_count:22,top_pos:"Petr: Mimochodem Mikuláš tu stále čeká na odpověd ohledně knihoven k arduinu, prosíme odpovězte.",top_emmc:""},
+        {start:"2026-12-07 20:00",label:"07.12. 20:00",pos_sum:9.5,emmc_sum:3.2,pos_avg:0.86,emmc_avg:0.4,pos_count:11,emmc_count:8,top_pos:"Klára: Miki nad roverem brečí, na klinostatu se pracuje...",top_emmc:""},
+        {start:"2026-12-07 22:00",label:"07.12. 22:00",pos_sum:11.2,emmc_sum:2.9,pos_avg:0.75,emmc_avg:0.17,pos_count:15,emmc_count:17,top_pos:"Mikuláš: obávám se, že mi správná knihovna na BPM280 moc nepomohla...",top_emmc:""},
+        {start:"2026-12-08 00:00",label:"08.12. 00:00",pos_sum:0.0,emmc_sum:0.8,pos_avg:0.0,emmc_avg:0.07,pos_count:12,emmc_count:11,top_pos:"",top_emmc:""},
+        {start:"2026-12-08 02:00",label:"08.12. 02:00",pos_sum:0.0,emmc_sum:0.0,pos_avg:0.0,emmc_avg:0.0,pos_count:10,emmc_count:17,top_pos:"",top_emmc:""},
+        {start:"2026-12-08 04:00",label:"08.12. 04:00",pos_sum:0.0,emmc_sum:0.0,pos_avg:0.0,emmc_avg:0.0,pos_count:6,emmc_count:9,top_pos:"",top_emmc:""},
+        {start:"2026-12-08 06:00",label:"08.12. 06:00",pos_sum:0.0,emmc_sum:3.0,pos_avg:0.0,emmc_avg:0.27,pos_count:9,emmc_count:11,top_pos:"",top_emmc:""},
+        {start:"2026-12-08 08:00",label:"08.12. 08:00",pos_sum:29.5,emmc_sum:4.7,pos_avg:1.74,emmc_avg:0.28,pos_count:17,emmc_count:17,top_pos:"Mikuláš: momentálně mě trápí tyto věci: 1) BMP280, 2) TLE4905L, 3) SD karta, 4) multimetr...",top_emmc:"Jirka: K problému s SD kartou musíš posílat víc informací, takhle ti nemůžu poradit."},
+        {start:"2026-12-08 10:00",label:"08.12. 10:00",pos_sum:41.5,emmc_sum:1.2,pos_avg:1.8,emmc_avg:0.06,pos_count:23,emmc_count:21,top_pos:"Mikuláš: právě jsem zjistil, že jsou ty moduly očividně špatně napájené a mají spojené spoje...",top_emmc:""},
+        {start:"2026-12-08 12:00",label:"08.12. 12:00",pos_sum:48.9,emmc_sum:5.4,pos_avg:2.22,emmc_avg:0.27,pos_count:22,emmc_count:20,top_pos:"Mikuláš: Nevím si s tím rady. Datasheet mi nepomáhá... Prosím pomooc.",top_emmc:""},
+        {start:"2026-12-08 14:00",label:"08.12. 14:00",pos_sum:65.5,emmc_sum:8.2,pos_avg:1.98,emmc_avg:0.26,pos_count:33,emmc_count:32,top_pos:"Mikuláš: můžeme plsky další audiobalíček? už začínám mít deprese",top_emmc:"Jakub: nahravani i kompilace na ESP jsou pres Arduino IDE otresna"},
+        {start:"2026-12-08 16:00",label:"08.12. 16:00",pos_sum:49.3,emmc_sum:1.2,pos_avg:2.14,emmc_avg:0.07,pos_count:23,emmc_count:17,top_pos:"Mikuláš: ESPčko, skrz které chci ovládat motory, se mi nonstop odpojuje od počítače.",top_emmc:""},
+        {start:"2026-12-08 18:00",label:"08.12. 18:00",pos_sum:56.5,emmc_sum:17.4,pos_avg:2.26,emmc_avg:0.45,pos_count:25,emmc_count:39,top_pos:"Mikuláš: Stále se mi nepovedlo motory rozběhnout. + Krize požárů a nefunkční Mumble",top_emmc:"Jirka: Posádko, požáry se začínají šířit a ubylo vám už 20% kyslíku"},
+        {start:"2026-12-08 20:00",label:"08.12. 20:00",pos_sum:149.5,emmc_sum:58.9,pos_avg:2.17,emmc_avg:0.84,pos_count:69,emmc_count:70,top_pos:"Klára: RADU NEBO ČEKEJ ZRADU | Petr: dik za nic | Mikuláš: do pr... čic",top_emmc:"Jakub: nebudte drzi | also, language. | whatever"},
+        {start:"2026-12-08 22:00",label:"08.12. 22:00",pos_sum:12.7,emmc_sum:8.6,pos_avg:0.6,emmc_avg:0.28,pos_count:21,emmc_count:31,top_pos:"Mikuláš: druhe ESP tak tam ani nenahraju kod...",top_emmc:"Jakub: jen aby"},
+        {start:"2026-12-09 00:00",label:"09.12. 00:00",pos_sum:32.2,emmc_sum:3.7,pos_avg:1.15,emmc_avg:0.18,pos_count:28,emmc_count:20,top_pos:"Mikuláš: nějak se mi nedaří propojit to ESPčko s tím serverem...",top_emmc:"Piip: Znovu - co je s ním špatně?"},
+        {start:"2026-12-09 02:00",label:"09.12. 02:00",pos_sum:0.0,emmc_sum:0.0,pos_avg:0.0,emmc_avg:0.0,pos_count:10,emmc_count:8,top_pos:"",top_emmc:""},
+        {start:"2026-12-09 04:00",label:"09.12. 04:00",pos_sum:0.0,emmc_sum:1.2,pos_avg:0.0,emmc_avg:0.3,pos_count:3,emmc_count:4,top_pos:"",top_emmc:""},
+        {start:"2026-12-09 06:00",label:"09.12. 06:00",pos_sum:11.4,emmc_sum:0.0,pos_avg:1.04,emmc_avg:0.0,pos_count:11,emmc_count:10,top_pos:"Mikuláš: Až bude nějaký inženýr na příjmu, posílám problémy Roveru...",top_emmc:""},
+        {start:"2026-12-09 08:00",label:"09.12. 08:00",pos_sum:53.0,emmc_sum:25.5,pos_avg:1.77,emmc_avg:0.58,pos_count:30,emmc_count:44,top_pos:"Mikuláš: for some reason mi nesviti ledka absolutne nikde a zacinam byt bezradny",top_emmc:"Jakub: ??! | tak si fakt prekontroluj..."},
+        {start:"2026-12-09 10:00",label:"09.12. 10:00",pos_sum:141.8,emmc_sum:17.4,pos_avg:2.03,emmc_avg:0.29,pos_count:70,emmc_count:60,top_pos:"Mikuláš: ty GND JSOU PROPOJENÉ | Klára: komunikace s Petrem se opětovně pokazila???",top_emmc:"Slavka: pripravte sa na výstup do 15 minút, rover pôjde v takom stave v akom bude"},
+        {start:"2026-12-09 12:00",label:"09.12. 12:00",pos_sum:55.8,emmc_sum:0.0,pos_avg:1.86,emmc_avg:0.0,pos_count:30,emmc_count:23,top_pos:"Klára: HLASÍME VELKÝ PROBLÉÉÉM (zaseklý zámek koupelny / biolabu)",top_emmc:""},
+        {start:"2026-12-09 14:00",label:"09.12. 14:00",pos_sum:35.0,emmc_sum:20.0,pos_avg:2.69,emmc_avg:1.82,pos_count:13,emmc_count:11,top_pos:"Klára: dobře, děkujeme za ŘÁDNÉ (a jistě pečlivé) prověření problému",top_emmc:"Slavka: to nie je správny postup, napravte to"},
+        {start:"2026-12-09 16:00",label:"09.12. 16:00",pos_sum:26.0,emmc_sum:15.2,pos_avg:1.13,emmc_avg:0.84,pos_count:23,emmc_count:18,top_pos:"Klára: teď nás nic nenapadá. máte ještě nějaké nápady vy??? (prasklá postel)",top_emmc:"Slavka: prosím buďte konkrétny a popíšte problém riadne."},
+        {start:"2026-12-09 18:00",label:"09.12. 18:00",pos_sum:10.7,emmc_sum:5.0,pos_avg:0.97,emmc_avg:0.62,pos_count:11,emmc_count:8,top_pos:"Petr: nějaký střihačský software z tohoto desetiletí bych nesmírně ocenil",top_emmc:"Slavka: to nie je možné, skúsili ste meniť vzdialenosť rezistoru?"},
+        {start:"2026-12-09 20:00",label:"09.12. 20:00",pos_sum:55.9,emmc_sum:8.0,pos_avg:2.33,emmc_avg:0.35,pos_count:24,emmc_count:23,top_pos:"Petr: Opravuju svoje předchozí tvrzení, nic nefunguje i KDEnlive vykazuje chybu kodeku.",top_emmc:"Slavka: očakávame, že video bude obsahovať viacej scén z lodi"},
+        {start:"2026-12-09 22:00",label:"09.12. 22:00",pos_sum:25.2,emmc_sum:4.2,pos_avg:1.4,emmc_avg:0.32,pos_count:18,emmc_count:13,top_pos:"Petr: No nestíháme to. Dejte nám prosím 10 extra minut...",top_emmc:""},
+        {start:"2026-12-10 00:00",label:"10.12. 00:00",pos_sum:13.2,emmc_sum:50.0,pos_avg:0.66,emmc_avg:1.85,pos_count:20,emmc_count:27,top_pos:"Mikuláš: nemame tam pristup...",top_emmc:"ECLSScontrol: neodkladne vráťte hodnoty ECLSS do normy!!! | Piip: 6× potvrďte spojení"},
+        {start:"2026-12-10 02:00",label:"10.12. 02:00",pos_sum:7.0,emmc_sum:2.4,pos_avg:0.41,emmc_avg:0.17,pos_count:17,emmc_count:14,top_pos:"Julča: dokudběží alarm nemůžeme s tím nic udělat",top_emmc:""},
+        {start:"2026-12-10 04:00",label:"10.12. 04:00",pos_sum:4.5,emmc_sum:0.0,pos_avg:1.12,emmc_avg:0.0,pos_count:4,emmc_count:2,top_pos:"Klára: naše bazalka jaksi u kořínků hnije...",top_emmc:""},
+        {start:"2026-12-10 06:00",label:"10.12. 06:00",pos_sum:0.0,emmc_sum:0.0,pos_avg:0.0,emmc_avg:0.0,pos_count:3,emmc_count:4,top_pos:"",top_emmc:""},
+        {start:"2026-12-10 08:00",label:"10.12. 08:00",pos_sum:12.5,emmc_sum:0.0,pos_avg:1.04,emmc_avg:0.0,pos_count:12,emmc_count:4,top_pos:"Klára: Jak mám izolovat DNA z jahod když nemám jahody???",top_emmc:""},
+        {start:"2026-12-10 10:00",label:"10.12. 10:00",pos_sum:44.8,emmc_sum:9.5,pos_avg:2.36,emmc_avg:0.68,pos_count:19,emmc_count:14,top_pos:"Julča: [samel] 3.3 úloha nám opakovaně nevychází. Pro takovou konstrukci nemáme podmínky.",top_emmc:"Slavka: a opakujem, chceme najskôr vidieť vypočítanú vlnovú dĺžku laseru"},
+        {start:"2026-12-10 12:00",label:"10.12. 12:00",pos_sum:17.0,emmc_sum:2.4,pos_avg:1.42,emmc_avg:0.24,pos_count:12,emmc_count:10,top_pos:"Ema: Interferometr jsme dělala celé dopoledne... žádná změna",top_emmc:""},
+        {start:"2026-12-10 14:00",label:"10.12. 14:00",pos_sum:19.5,emmc_sum:4.9,pos_avg:1.95,emmc_avg:0.7,pos_count:10,emmc_count:7,top_pos:"Klára: chtěla bych ohlásit zoufalý stav bio projektů... už jsem na dně",top_emmc:""},
+        {start:"2026-12-10 16:00",label:"10.12. 16:00",pos_sum:33.1,emmc_sum:0.0,pos_avg:2.07,emmc_avg:0.0,pos_count:16,emmc_count:11,top_pos:"Klára: dobře zkusím děkuji (ale upozorňuji, že jsem si na tyto věci dávala pozor)",top_emmc:""},
+        {start:"2026-12-10 18:00",label:"10.12. 18:00",pos_sum:90.7,emmc_sum:22.2,pos_avg:2.06,emmc_avg:0.52,pos_count:44,emmc_count:43,top_pos:"Všichni: Proč tak brzo? Na programu je až od 21:00 | Ema: jsme zanedbáni",top_emmc:"Danča: Začněte si připravovat večeři"},
+        {start:"2026-12-10 20:00",label:"10.12. 20:00",pos_sum:4.5,emmc_sum:0.0,pos_avg:0.75,emmc_avg:0.0,pos_count:6,emmc_count:2,top_pos:"Julča: Nedokončení skoro žádného projektu je trochu smutné.",top_emmc:""},
+        {start:"2026-12-10 22:00",label:"10.12. 22:00",pos_sum:29.5,emmc_sum:12.5,pos_avg:1.64,emmc_avg:0.83,pos_count:18,emmc_count:15,top_pos:"Mikuláš: moje morálka momentálně klesla na nulu",top_emmc:"Piip: Máte též katastrofální hodnoty ECLSS. Za minutu přejde loď do krizového režimu."},
+        {start:"2026-12-11 00:00",label:"11.12. 00:00",pos_sum:28.0,emmc_sum:1.2,pos_avg:2.33,emmc_avg:0.24,pos_count:12,emmc_count:5,top_pos:"Ema: Tady z nás chce mít někdo zítra na konferenci zombíky?? | Julča: To je za to íčko?",top_emmc:""},
+        {start:"2026-12-11 02:00",label:"11.12. 02:00",pos_sum:0.0,emmc_sum:3.7,pos_avg:0.0,emmc_avg:0.31,pos_count:10,emmc_count:12,top_pos:"",top_emmc:""},
+        {start:"2026-12-11 04:00",label:"11.12. 04:00",pos_sum:23.2,emmc_sum:5.0,pos_avg:1.78,emmc_avg:0.62,pos_count:13,emmc_count:8,top_pos:"Mikuláš: tak prosím ráno nějak předat někomu kvalifikovanému",top_emmc:""},
+        {start:"2026-12-11 06:00",label:"11.12. 06:00",pos_sum:48.4,emmc_sum:14.4,pos_avg:2.69,emmc_avg:1.03,pos_count:18,emmc_count:14,top_pos:"Julča: a dooost | klasickej vojta",top_emmc:"Vojta: Poprosit můžete :) | Nope"},
+        {start:"2026-12-11 08:00",label:"11.12. 08:00",pos_sum:29.0,emmc_sum:11.0,pos_avg:2.9,emmc_avg:1.22,pos_count:10,emmc_count:9,top_pos:"Klára: my neměníme barvu trička!!",top_emmc:"Vojta: Ne"},
+        {start:"2026-12-11 10:00",label:"11.12. 10:00",pos_sum:7.5,emmc_sum:5.2,pos_avg:0.83,emmc_avg:0.87,pos_count:9,emmc_count:6,top_pos:"Mikuláš: už chci domů",top_emmc:"Vojta: Můžeme se na to podívat, ale konec výpadků nezaručujeme."}
+      ],
+      people: [
+        {person:"Mikuláš",team:"Posádka",count:378,total_score:664.8,avg_score:1.76,frust_count:119,frust_pct:31.5,max_score:8.5,peak_quote:"do pr... čic | ty GND JSOU PROPOJENÉ | už chci domů",peak_time:"08.12. 21:26"},
+        {person:"Klára",team:"Posádka",count:186,total_score:358.5,avg_score:1.93,frust_count:62,frust_pct:33.3,max_score:9.0,peak_quote:"RADU NEBO ČEKEJ ZRADU | děkujeme za ŘÁDNÉ (a jistě pečlivé) prověření problému",peak_time:"08.12. 20:40"},
+        {person:"Petr",team:"Posádka",count:126,total_score:140.7,avg_score:1.12,frust_count:23,frust_pct:18.3,max_score:8.5,peak_quote:"dik za nic | Opravuju svoje předchozí tvrzení, nic nefunguje i KDEnlive vykazuje chybu kodeku.",peak_time:"08.12. 20:39"},
+        {person:"Julča",team:"Posádka",count:117,total_score:135.2,avg_score:1.16,frust_count:23,frust_pct:19.7,max_score:7.0,peak_quote:"a dooost | klasickej vojta | Proč tak brzo? Na programu je až od 21:00",peak_time:"11.12. 07:36"},
+        {person:"Jakub",team:"EMMC",count:155,total_score:97.4,avg_score:0.63,frust_count:19,frust_pct:12.3,max_score:7.0,peak_quote:"nebudte drzi | also, language. | whatever, mate extra breadboard?",peak_time:"08.12. 20:39"},
+        {person:"Piip",team:"EMMC",count:188,total_score:83.0,avg_score:0.44,frust_count:14,frust_pct:7.4,max_score:6.5,peak_quote:"Posádko, potvrďte spojení. (6×) | Máte též katastrofální hodnoty ECLSS.",peak_time:"10.12. 01:33"},
+        {person:"Slavka",team:"EMMC",count:113,total_score:76.7,avg_score:0.68,frust_count:14,frust_pct:12.4,max_score:5.5,peak_quote:"to nie je správny postup, napravte to | prosím buďte konkrétny a popíšte problém riadne.",peak_time:"09.12. 15:26"},
+        {person:"Ema",team:"Posádka",count:71,total_score:74.3,avg_score:1.05,frust_count:11,frust_pct:15.5,max_score:7.0,peak_quote:"jsme zanedbáni | Tady z nás chce mít někdo zítra na konferenci zombíky??",peak_time:"10.12. 18:18"},
+        {person:"Jirka",team:"EMMC",count:125,total_score:31.4,avg_score:0.25,frust_count:4,frust_pct:3.2,max_score:5.5,peak_quote:"Posádko, požáry se začínají šířit a za tu dlouhou dobu vám už ubylo 20% kyslíku",peak_time:"08.12. 19:38"},
+        {person:"Vojta",team:"EMMC",count:20,total_score:27.0,avg_score:1.35,frust_count:5,frust_pct:25.0,max_score:6.5,peak_quote:"Poprosit můžete :) | Nope | Ne",peak_time:"11.12. 07:57"},
+        {person:"Ondra",team:"EMMC",count:42,total_score:12.3,avg_score:0.29,frust_count:0,frust_pct:0.0,max_score:2.5,peak_quote:"Nefunguje, můžeš jí zkusit restartovat prosím? Včera to pomohlo.",peak_time:"11.12. 03:26"},
+        {person:"Danča",team:"EMMC",count:45,total_score:7.7,avg_score:0.17,frust_count:1,frust_pct:2.2,max_score:6.5,peak_quote:"Začněte si připravovat večeři",peak_time:"10.12. 18:18"},
+        {person:"Matej",team:"EMMC",count:35,total_score:6.1,avg_score:0.17,frust_count:0,frust_pct:0.0,max_score:2.5,peak_quote:"Neevidujeme, že by vo vesmíre lietali balíčky s krycími sklíčkami. Skúste improvizovať.",peak_time:"07.12. 09:10"},
+        {person:"Viktor",team:"EMMC",count:41,total_score:4.4,avg_score:0.11,frust_count:0,frust_pct:0.0,max_score:2.0,peak_quote:"ad osmotické hodnoty buňky: prosím ještě o doplnění těch popisků k obrázkům...",peak_time:"07.12. 21:42"},
+        {person:"Monďa",team:"EMMC",count:13,total_score:3.7,avg_score:0.28,frust_count:0,frust_pct:0.0,max_score:2.5,peak_quote:"Ad osmotická hodnota buňky. za prvé díky za pěkný protokol, přece jen mám pár připomínek...",peak_time:"07.12. 18:07"},
+        {person:"Nelča",team:"EMMC",count:28,total_score:3.7,avg_score:0.13,frust_count:0,frust_pct:0.0,max_score:2.9,peak_quote:"Zatím stále nefunguje, ale díky!",peak_time:"07.12. 23:37"},
+        {person:"Vali",team:"EMMC",count:19,total_score:3.0,avg_score:0.16,frust_count:1,frust_pct:5.3,max_score:3.0,peak_quote:"příjem. pěkně napsané, jen jedna pravopisná chyba",peak_time:"09.12. 23:30"}
+      ]
+    };
+
+    // --- CHART 1: TIME SERIES (SVG) ---
+    let tsMode = "sum"; // "sum" or "avg"
+
+    function renderTimeSeries() {
+      const svg = document.getElementById("ts-svg");
+      const tooltip = document.getElementById("ts-tooltip");
+      const W = 960, H = 340;
+      const pad = { top: 24, right: 20, bottom: 48, left: 52 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const bins = DATA.bins;
+      const n = bins.length;
+      const posVals = bins.map(b => tsMode === "sum" ? b.pos_sum : b.pos_avg);
+      const emmcVals = bins.map(b => tsMode === "sum" ? b.emmc_sum : b.emmc_avg);
+      const rawMax = Math.max(...posVals, ...emmcVals, 1);
+      const maxY = tsMode === "sum" ? Math.ceil(rawMax / 25) * 25 : Math.ceil(rawMax * 2) / 2;
+
+      const xOf = i => pad.left + (i / (n - 1)) * plotW;
+      const yOf = v => pad.top + plotH - (v / maxY) * plotH;
+
+      let html = `
+        <defs>
+          <linearGradient id="grad-pos" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="grad-emmc" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--chart-2)" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="var(--chart-2)" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+      `;
+
+      // Subtle night bands (00:00 - 06:00)
+      bins.forEach((b, i) => {
+        const hr = parseInt(b.start.slice(11, 13), 10);
+        if (hr === 0) {
+          const x1 = xOf(Math.max(0, i - 0.5));
+          const x2 = xOf(Math.min(n - 1, i + 3));
+          html += `<rect x="${x1}" y="${pad.top}" width="${x2 - x1}" height="${plotH}" fill="var(--foreground)" opacity="0.035" />`;
+        }
+      });
+
+      // Horizontal gridlines & Y ticks
+      const ySteps = 5;
+      for (let s = 0; s <= ySteps; s++) {
+        const val = (maxY / ySteps) * s;
+        const y = yOf(val);
+        html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="${s === 0 ? '' : '3 3'}" />`;
+        const lbl = tsMode === "sum" ? Math.round(val) : val.toFixed(1);
+        html += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">${lbl}</text>`;
+      }
+
+      // Day dividers & X labels
+      const dayNames = { "2026-12-07": "Po 7.12.", "2026-12-08": "Út 8.12.", "2026-12-09": "St 9.12.", "2026-12-10": "Čt 10.12.", "2026-12-11": "Pá 11.12." };
+      bins.forEach((b, i) => {
+        const hr = parseInt(b.start.slice(11, 13), 10);
+        const day = b.start.slice(0, 10);
+        const x = xOf(i);
+        if (hr === 0 || i === 0) {
+          if (i > 0) {
+            html += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="var(--border)" stroke-width="1.2" />`;
+          }
+          html += `<text x="${x + 4}" y="${pad.top + 13}" font-size="11" font-weight="600" fill="var(--muted-foreground)">${dayNames[day] || day}</text>`;
+        }
+        if (hr === 0 || hr === 12 || i === 0 || i === n - 1) {
+          html += `<text x="${x}" y="${H - 18}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">${b.start.slice(11, 16)}</text>`;
+        }
+      });
+
+      // Build smooth-ish polyline paths
+      function areaPath(vals) {
+        let d = `M ${xOf(0)} ${yOf(vals[0])}`;
+        for (let i = 1; i < vals.length; i++) d += ` L ${xOf(i)} ${yOf(vals[i])}`;
+        d += ` L ${xOf(vals.length - 1)} ${pad.top + plotH} L ${xOf(0)} ${pad.top + plotH} Z`;
+        return d;
+      }
+      function linePath(vals) {
+        let d = `M ${xOf(0)} ${yOf(vals[0])}`;
+        for (let i = 1; i < vals.length; i++) d += ` L ${xOf(i)} ${yOf(vals[i])}`;
+        return d;
+      }
+
+      // EMMC area + line
+      html += `<path d="${areaPath(emmcVals)}" fill="url(#grad-emmc)" />`;
+      html += `<path d="${linePath(emmcVals)}" fill="none" stroke="var(--chart-2)" stroke-width="2.2" stroke-linejoin="round" />`;
+
+      // Posadka area + line
+      html += `<path d="${areaPath(posVals)}" fill="url(#grad-pos)" />`;
+      html += `<path d="${linePath(posVals)}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" />`;
+
+      // Hover crosshair & dots (hidden initially)
+      html += `<line id="ts-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--foreground)" stroke-opacity="0.35" stroke-dasharray="3 3" visibility="hidden" />`;
+      html += `<circle id="ts-dot-pos" r="4.5" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2" visibility="hidden" />`;
+      html += `<circle id="ts-dot-emmc" r="4.5" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2" visibility="hidden" />`;
+
+      // Invisible interactive hit zones
+      const stepW = plotW / (n - 1);
+      bins.forEach((b, i) => {
+        const cx = xOf(i);
+        html += `<rect class="ts-hit" data-idx="${i}" x="${cx - stepW / 2}" y="${pad.top}" width="${stepW}" height="${plotH}" fill="transparent" style="cursor:crosshair" />`;
+      });
+
+      svg.innerHTML = html;
+
+      const crosshair = svg.querySelector("#ts-crosshair");
+      const dotPos = svg.querySelector("#ts-dot-pos");
+      const dotEmmc = svg.querySelector("#ts-dot-emmc");
+
+      svg.querySelectorAll(".ts-hit").forEach(rect => {
+        rect.addEventListener("mouseenter", () => {
+          const i = parseInt(rect.dataset.idx, 10);
+          const b = bins[i];
+          const cx = xOf(i);
+          const pv = posVals[i], ev = emmcVals[i];
+
+          crosshair.setAttribute("x1", cx);
+          crosshair.setAttribute("x2", cx);
+          crosshair.setAttribute("visibility", "visible");
+
+          dotPos.setAttribute("cx", cx);
+          dotPos.setAttribute("cy", yOf(pv));
+          dotPos.setAttribute("visibility", "visible");
+
+          dotEmmc.setAttribute("cx", cx);
+          dotEmmc.setAttribute("cy", yOf(ev));
+          dotEmmc.setAttribute("visibility", "visible");
+
+          const unit = tsMode === "sum" ? "bodů" : "/ 10";
+          let tipHtml = `
+            <div class="font-semibold text-[var(--foreground)] border-b border-[var(--border)] pb-1">
+              ${b.label} (+2h okno)
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-1)"></span>Posádka (${b.pos_count} zpr.)</span>
+              <span class="font-mono font-semibold tabular-nums">${pv.toFixed(tsMode === "sum" ? 1 : 2)} ${unit}</span>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-2)"></span>EMMC (${b.emmc_count} zpr.)</span>
+              <span class="font-mono font-semibold tabular-nums">${ev.toFixed(tsMode === "sum" ? 1 : 2)} ${unit}</span>
+            </div>
+          `;
+          if (b.top_pos) {
+            tipHtml += `<div class="pt-1 border-t border-[var(--border)] text-[var(--muted-foreground)]"><span class="font-medium text-[var(--foreground)]">Posádka:</span> ${escapeHtml(b.top_pos)}</div>`;
+          }
+          if (b.top_emmc) {
+            tipHtml += `<div class="text-[var(--muted-foreground)]"><span class="font-medium text-[var(--foreground)]">EMMC:</span> ${escapeHtml(b.top_emmc)}</div>`;
+          }
+          tooltip.innerHTML = tipHtml;
+          tooltip.style.opacity = "1";
+
+          // Position tooltip left or right depending on cursor half
+          if (i > n * 0.55) {
+            tooltip.style.left = "16px";
+            tooltip.style.right = "auto";
+          } else {
+            tooltip.style.left = "auto";
+            tooltip.style.right = "16px";
+          }
+        });
+      });
+
+      svg.addEventListener("mouseleave", () => {
+        crosshair.setAttribute("visibility", "hidden");
+        dotPos.setAttribute("visibility", "hidden");
+        dotEmmc.setAttribute("visibility", "hidden");
+        tooltip.style.opacity = "0";
+      });
+    }
+
+    // --- CHART 2: PEOPLE BAR CHART ---
+    let barMetric = "total_score";
+    let teamFilter = "all";
+    let selectedPerson = "Mikuláš";
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderPersonDetail(p) {
+      const el = document.getElementById("pd-body");
+      if (!p) return;
+      const badgeColor = p.team === "Posádka" ? "var(--chart-1)" : "var(--chart-2)";
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-base font-bold">${escapeHtml(p.person)}</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)]" style="color:${badgeColor}">${p.team}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Celková míra</div>
+            <div class="text-sm font-bold tabular-nums mt-0.5">${p.total_score.toFixed(1)}</div>
+          </div>
+          <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Průměr / zpráva</div>
+            <div class="text-sm font-bold tabular-nums mt-0.5">${p.avg_score.toFixed(2)} / 10</div>
+          </div>
+          <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Podíl nasraných</div>
+            <div class="text-sm font-bold tabular-nums mt-0.5">${p.frust_pct.toFixed(1)} %</div>
+          </div>
+          <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Počet zpráv</div>
+            <div class="text-sm font-bold tabular-nums mt-0.5">${p.count} (${p.frust_count} fr.)</div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)] mb-1">Vrcholná hláška (skóre ${p.max_score}/10 • ${p.peak_time}):</div>
+          <blockquote class="p-2.5 rounded bg-[var(--card)] border-l-2 text-[var(--foreground)] italic leading-relaxed" style="border-left-color:${badgeColor}">
+            „${escapeHtml(p.peak_quote)}“
+          </blockquote>
+        </div>
+      `;
+    }
+
+    function renderBars() {
+      const container = document.getElementById("bar-container");
+      let list = DATA.people.filter(p => teamFilter === "all" || p.team === teamFilter);
+      list = [...list].sort((a, b) => b[barMetric] - a[barMetric]);
+
+      const maxVal = Math.max(...list.map(p => p[barMetric]), 1);
+      const unit = barMetric === "total_score" ? "" : (barMetric === "avg_score" ? " / 10" : " %");
+
+      container.innerHTML = list.map((p, idx) => {
+        const val = p[barMetric];
+        const pct = Math.max(1.5, (val / maxVal) * 100);
+        const color = p.team === "Posádka" ? "var(--chart-1)" : "var(--chart-2)";
+        const isSel = p.person === selectedPerson;
+        const fmtVal = barMetric === "avg_score" ? val.toFixed(2) : val.toFixed(1);
+        return `
+          <div class="bar-row flex items-center gap-3 px-2.5 py-1.5 rounded-lg cursor-pointer ${isSel ? 'ring-1 ring-[var(--primary)] bg-[var(--background)]' : ''}" data-person="${escapeHtml(p.person)}">
+            <div class="w-5 text-xs text-right text-[var(--muted-foreground)] tabular-nums">${idx + 1}.</div>
+            <div class="w-24 shrink-0 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
+              <span class="text-xs font-medium truncate">${escapeHtml(p.person)}</span>
+            </div>
+            <div class="flex-1 h-5 bg-[var(--background)] rounded overflow-hidden border border-[var(--border)]">
+              <div class="h-full rounded-r transition-all duration-300" style="width:${pct}%; background:${color}; opacity:0.88"></div>
+            </div>
+            <div class="w-20 text-right text-xs font-mono font-semibold tabular-nums">${fmtVal}${unit}</div>
+            <div class="hidden sm:block w-14 text-right text-xs text-[var(--muted-foreground)] tabular-nums">${p.count} zpr.</div>
+          </div>
+        `;
+      }).join("");
+
+      const activeObj = list.find(p => p.person === selectedPerson) || list[0];
+      if (activeObj) {
+        selectedPerson = activeObj.person;
+        renderPersonDetail(activeObj);
+      }
+
+      container.querySelectorAll(".bar-row").forEach(row => {
+        const pick = () => {
+          selectedPerson = row.dataset.person;
+          const p = DATA.people.find(x => x.person === selectedPerson);
+          if (p) renderPersonDetail(p);
+          container.querySelectorAll(".bar-row").forEach(r => r.classList.remove("ring-1", "ring-[var(--primary)]", "bg-[var(--background)]"));
+          row.classList.add("ring-1", "ring-[var(--primary)]", "bg-[var(--background)]");
+        };
+        row.addEventListener("mouseenter", pick);
+        row.addEventListener("click", pick);
+      });
+    }
+
+    // Wire up buttons
+    document.getElementById("ts-mode-sum").addEventListener("click", e => {
+      tsMode = "sum";
+      e.target.classList.add("active");
+      e.target.classList.remove("text-[var(--muted-foreground)]");
+      document.getElementById("ts-mode-avg").classList.remove("active");
+      document.getElementById("ts-mode-avg").classList.add("text-[var(--muted-foreground)]");
+      renderTimeSeries();
+    });
+    document.getElementById("ts-mode-avg").addEventListener("click", e => {
+      tsMode = "avg";
+      e.target.classList.add("active");
+      e.target.classList.remove("text-[var(--muted-foreground)]");
+      document.getElementById("ts-mode-sum").classList.remove("active");
+      document.getElementById("ts-mode-sum").classList.add("text-[var(--muted-foreground)]");
+      renderTimeSeries();
+    });
+
+    document.querySelectorAll(".metric-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        barMetric = btn.dataset.metric;
+        document.querySelectorAll(".metric-btn").forEach(b => {
+          b.classList.remove("active");
+          b.classList.add("text-[var(--muted-foreground)]");
+        });
+        btn.classList.add("active");
+        btn.classList.remove("text-[var(--muted-foreground)]");
+        renderBars();
+      });
+    });
+
+    document.querySelectorAll(".team-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        teamFilter = btn.dataset.team;
+        document.querySelectorAll(".team-btn").forEach(b => {
+          b.classList.remove("active");
+          b.classList.add("text-[var(--muted-foreground)]");
+        });
+        btn.classList.add("active");
+        btn.classList.remove("text-[var(--muted-foreground)]");
+        renderBars();
+      });
+    });
+
+    // Initial render
+    renderTimeSeries();
+    renderBars();
+  </script>
+</body>
+</html>

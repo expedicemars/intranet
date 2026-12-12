@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expedice Mars 2026 – K-faktor (0–10)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #ef4444;
+      --chart-2: #38bdf8;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --success: #22c55e;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #64748b;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --chart-1: #dc2626;
+        --chart-2: #0284c7;
+        --error: #dc2626;
+        --warning: #d97706;
+        --success: #16a34a;
+      }
+    }
+
+    .btn-seg {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-seg.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .bar-row {
+      transition: background-color 0.12s ease;
+    }
+    .bar-row:hover {
+      background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
+          Expedice Mars 2026 • Subjektivní metrika komunikace
+        </div>
+        <h1 class="text-2xl font-bold mt-1">K-faktor (0–10)</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Subjektivní „kretén faktor“ v rámci misijní komunikace – hodnotí trolling, sarkasmus, pasivní agresi, drzost, strohé odsekávání, hnidopišství a provokace na škále 0 až 10.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
+          <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
+          Posádka (průměr 5,7)
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
+          <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
+          EMMC (průměr 3,2)
+        </span>
+      </div>
+    </header>
+
+    <!-- Highlights -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-[var(--muted-foreground)]">Absolutní vítěz K-faktoru</div>
+        <div class="text-lg font-bold mt-1 flex items-baseline gap-2">
+          <span>Vojta</span>
+          <span class="font-mono text-sm" style="color: var(--chart-2)">8,8 / 10</span>
+        </div>
+        <div class="text-[var(--muted-foreground)] mt-0.5">„Poprosit můžete :)“ • „Nope“ • „Ne“</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-[var(--muted-foreground)]">Královna pasivní agrese (Posádka)</div>
+        <div class="text-lg font-bold mt-1 flex items-baseline gap-2">
+          <span>Klára</span>
+          <span class="font-mono text-sm" style="color: var(--chart-1)">7,1 / 10</span>
+        </div>
+        <div class="text-[var(--muted-foreground)] mt-0.5">„RADU NEBO ČEKEJ ZRADU“ • „ŘÁDNÉ prověření“</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-[var(--muted-foreground)]">Největší zlatíčko (nejnižší K)</div>
+        <div class="text-lg font-bold mt-1 flex items-baseline gap-2">
+          <span>Nelča</span>
+          <span class="font-mono text-sm" style="color: var(--success)">0,5 / 10</span>
+        </div>
+        <div class="text-[var(--muted-foreground)] mt-0.5">Čistý zen, podpora a samé smajlíky :)</div>
+      </div>
+    </section>
+
+    <!-- Main Chart + Detail Card -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">Žebříček K-faktoru podle účastníků (0–10)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Najeď myší nebo klikni na kohokoliv pro zdůvodnění skóre a konkrétní citace z chatu.
+          </p>
+        </div>
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 text-xs self-start">
+          <button data-team="all" class="team-btn btn-seg active px-3 py-1 rounded-md font-medium">Všichni (17)</button>
+          <button data-team="Posádka" class="team-btn btn-seg px-3 py-1 rounded-md font-medium text-[var(--muted-foreground)]">Posádka (5)</button>
+          <button data-team="EMMC" class="team-btn btn-seg px-3 py-1 rounded-md font-medium text-[var(--muted-foreground)]">EMMC (12)</button>
+        </div>
+      </div>
+
+      <!-- Scale Reference -->
+      <div class="hidden sm:flex items-center gap-3 px-2.5 text-xs text-[var(--muted-foreground)]">
+        <div class="w-5"></div>
+        <div class="w-24 shrink-0">Účastník</div>
+        <div class="flex-1 flex justify-between px-0.5 font-mono text-[11px]">
+          <span>0</span>
+          <span>2,5 (Zen)</span>
+          <span>5,0 (Rýpal)</span>
+          <span>7,5 (Provokatér)</span>
+          <span>10</span>
+        </div>
+        <div class="w-16 text-right">K-faktor</div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div id="k-bars" class="lg:col-span-2 space-y-1.5"></div>
+
+        <!-- Detail Panel -->
+        <aside class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-4 space-y-3 text-xs sticky top-4">
+          <div class="text-[var(--muted-foreground)] uppercase tracking-wider font-medium">Zdůvodnění K-faktoru</div>
+          <div id="k-detail" class="space-y-3"></div>
+        </aside>
+      </div>
+
+      <!-- Tier Legend -->
+      <div class="flex flex-wrap gap-3 pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--error)"></span>7,5–10,0: Elitní trolling / provokace</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--warning)"></span>5,0–7,4: Pasivní agrese / sarkasmus / drzost</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--chart-2)"></span>2,5–4,9: Občasné rýpnutí či tvrdohlavost</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--success)"></span>0,0–2,4: Naprostý zen &amp; svatá trpělivost</span>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const K_DATA = [
+      {
+        person: "Vojta", team: "EMMC", k: 8.8, msgs: 20, tier: "Elitní troll",
+        archetype: "Král jednoslovného odmítnutí",
+        why: "Malý objem zpráv, ale brutální koncentrace trollingu a suchého odmítání v pátek ráno. Posádka si pro něj zavedla vlastní diagnózu „klasickej Vojta“.",
+        quotes: [
+          "„Poprosit můžete :)“ (odpověď na žádost o hudební balíček)",
+          "„Nope“ (když se doptali, jestli ho teda pošle)",
+          "„Ne“ (na zdvořilý argument ohledně nálepek na trička)",
+          "„Můžeme se na to podívat, ale konec výpadků nezaručujeme.“"
+        ]
+      },
+      {
+        person: "Jakub", team: "EMMC", k: 7.4, msgs: 155, tier: "Sarkastický inženýr",
+        archetype: "Drsný debugovač",
+        why: "Strávil hodiny pomocí s roverem, ale průběžně do posádky sypal sarkasmus, provokace a otrávené hlášky. Vyprovokoval největší přestřelku celé mise.",
+        quotes: [
+          "„aspon to mate zajimavejsi“ (když posádka neměla multimetr)",
+          "„nebudte drzi - EMMC“ & „also, language.“",
+          "„tak to prosim popiste / at muzeme nerozumet taky“",
+          "„whatever, mate extra breadboard?“ • „jen aby“ • „??!“"
+        ]
+      },
+      {
+        person: "Klára", team: "Posádka", k: 7.1, msgs: 186, tier: "Pasivní agrese",
+        archetype: "Mistryně sarkasmu a výhrůžek",
+        why: "Nejostřejší jazyk na palubě. Zvládala přímé výhrůžky, jízlivou pasivní agresi i jedovaté poznámky v závorkách.",
+        quotes: [
+          "„RADU NEBO ČEKEJ ZRADU“",
+          "„dobře, děkujeme za ŘÁDNÉ (a jistě pečlivé) prověření problému“",
+          "„ideálně jak pro dementa prosím (bude se to hodit)“",
+          "„Dobře chápeme to dobře že máme jít sníst všechny zásoby? 'posáadko jde se papat'“"
+        ]
+      },
+      {
+        person: "Slavka", team: "EMMC", k: 6.2, msgs: 113, tier: "Přísná šéfová",
+        archetype: "Nekompromisní autorita",
+        why: "Věcná, ale často velmi strohá a přísná – bez slitování s odpočinkem, prasklou postelí, sežraným balíčkem ani s nefungujícím SAMELem.",
+        quotes: [
+          "„to nie je správny postup, napravte to“",
+          "„jedlo je presne vypočítané na celé trvanie misie, venujte prosím radšej pozornosť ECLSS“",
+          "„posádka, váš oddych je u konca, začnite pracovať“",
+          "„prosím buďte konkrétny a popíšte problém riadne.“"
+        ]
+      },
+      {
+        person: "Petr", team: "Posádka", k: 5.8, msgs: 126, tier: "Drzý rebel",
+        archetype: "Jedlík zásob & sabotér cizích účtů",
+        why: "Poslal drzou hlášku přes Mikulášův účet, sežral diabetický balíček, psal nekorektní vtipy z Julčina účtu a rýpal do zastaralého SW.",
+        quotes: [
+          "„dik za nic - Petr“ (psáno z Mikulášova účtu)",
+          "„Petr všechno sežral :(((“",
+          "„mikuláš ktuálně svlíká kláru ... už má hotovo -petr“",
+          "„nějaký střihačský software z tohoto desetiletí bych nesmírně ocenil“"
+        ]
+      },
+      {
+        person: "Mikuláš", team: "Posádka", k: 5.4, msgs: 378, tier: "Zoufalý rýpal",
+        archetype: "Oběť roveru s občasným výbuchem",
+        why: "Z většiny byl spíš nešťastný než zlý, ale po desítkách hodin s nefunkčním roverem si občas rýpnul do kvalifikace EMMC, ulevil si nadávkou nebo se přidal ke vzpouře.",
+        quotes: [
+          "„tak prosím ráno nějak předat někomu kvalifikovanému“",
+          "„void loop jsem tam ofc měl, bez něj by to vůbec neběželo“",
+          "„ty GND JSOU PROPOJENÉ“ • „do pr / čic“",
+          "„Na oslavu prosíme novou DOBROU písničku.“"
+        ]
+      },
+      {
+        person: "Julča", team: "Posádka", k: 5.1, msgs: 117, tier: "Ironická buřička",
+        archetype: "Iniciátorka vzpoury večeře",
+        why: "Rozjela hromadnou vzpouru kvůli brzké večeři a umí psát až podezřele zdvořilé pasivně-agresivní dopisy velitelství.",
+        quotes: [
+          "„Proč tak brzo? Na programu je až od 21:00“ (spustila lavinu)",
+          "„Odpovědnost je ale stále na vás, pane veliteli.“",
+          "„Nejmilovanější Velitelství, opakovaně se nám zhasíná světlo...“",
+          "„To je za to íčko?“ • „a dooost“ • „tos nas teda dostal“"
+        ]
+      },
+      {
+        person: "Ema", team: "Posádka", k: 4.6, msgs: 71, tier: "Tichá střelkyně",
+        archetype: "Grammar nazi & občasný šťouchanec",
+        why: "Většinu mise působí mile a klidně, ale když už si rýpne, sedí to přesně – od opravy pravopisu nočního dozoru až po „jsme zanedbáni“.",
+        quotes: [
+          "„Zdravíme noční dohled, který píše špatné í ve slově bývalí (bývalý jako mladý, takže tvdé :-D ).“",
+          "„Tady z nás chce mít někdo zítra na konferenci zombíky??“",
+          "„jsme zanedbáni“ (při vzpouře o večeři)"
+        ]
+      },
+      {
+        person: "Piip", team: "EMMC", k: 4.2, msgs: 188, tier: "Úřední kárač",
+        archetype: "Diplomatický byrokrat",
+        why: "Jinak opora mise, ale když se mu něco nelíbí, nasadí lehce povýšený úřednický tón nebo pošle 6× za sebou stejnou hlášku.",
+        quotes: [
+          "„Země nedostala pokyn posílat adventní kalendář proaktivně a tento způsob žádosti zdá se nám poněkud nešťastným.“",
+          "„experti doporučují, abyste se věnovali dosud neprozkoumaným písním.“ (na prosbu o hudbu při depresi)",
+          "„Máte též katastrofální hodnoty ECLSS.“"
+        ]
+      },
+      {
+        person: "Danča", team: "EMMC", k: 2.8, msgs: 45, tier: "Klidná s 1 zásekem",
+        archetype: "Milá, dokud nejde o večeři",
+        why: "Celou misi extrémně milá, usměvavá a nápomocná. Jediný bod K-faktoru nasbírala při večeři, kdy na dotaz posádky jen stroze zopakovala příkaz.",
+        quotes: [
+          "„Začněte si připravovat večeři“ (bez vysvětlení zopakovaný rozkaz při vzpouře)"
+        ]
+      },
+      {
+        person: "Vali", team: "EMMC", k: 2.3, msgs: 19, tier: "Poetická korektorka",
+        archetype: "Shakespearovská hnidopiška",
+        why: "Posílala posádce v noci Shakespeara a byla moc milá – jediný drobný šťouchanec byla zmínka o pravopisné chybě v deníku.",
+        quotes: [
+          "„příjem. pěkně napsané, jen jedna pravopisná chyba“"
+        ]
+      },
+      {
+        person: "Matej", team: "EMMC", k: 2.0, msgs: 35, tier: "Suchý realista",
+        archetype: "Klidný pragmatismus",
+        why: "Velmi klidná a férová komunikace, maximálně jedna lehce suchá odpověď na sarkasmus o krycích sklíčkách.",
+        quotes: [
+          "„Neevidujeme, že by vo vesmíre lietali balíčky s krycími sklíčkami. Skúste improvizovať s tým čo máte.“"
+        ]
+      },
+      {
+        person: "Jirka", team: "EMMC", k: 1.8, msgs: 125, tier: "Svatá trpělivost",
+        archetype: "Zenový inženýr",
+        why: "125 zpráv technické podpory v chaosu kolem roveru a SD karet a prakticky nikdy nevypěnil. Jen jednou připomněl, ať Mikuláš posílá víc informací.",
+        quotes: [
+          "„K problému s SD kartou musíš posílat víc informací, takhle ti nemůžu poradit.“"
+        ]
+      },
+      {
+        person: "Monďa", team: "EMMC", k: 1.6, msgs: 13, tier: "Přísná ale férová",
+        archetype: "Vědecký oponent",
+        why: "Konstruktivní, milá a ochotná – jen jednou napsala podrobný 7bodový seznam připomínek k biologickému protokolu.",
+        quotes: [
+          "„za prvé díky za pěkný protokol, přece jen mám pár připomínek a otázek. 1)... 7)...“"
+        ]
+      },
+      {
+        person: "Viktor", team: "EMMC", k: 1.5, msgs: 41, tier: "Klidná síla",
+        archetype: "Neotřesitelný diplomat",
+        why: "I když si do něj posádka v noci rýpla kvůli pravopisné chybě („bývalí“), reagoval naprosto v klidu a s humorem.",
+        quotes: [
+          "„Vaše tipy předám IT odborníkům, ale finální řešení nechám na nich“"
+        ]
+      },
+      {
+        person: "Ondra", team: "EMMC", k: 1.1, msgs: 42, tier: "Mistr CERN",
+        archetype: "Noční anděl strážný",
+        why: "Z Ženevy šířil čistý klid, podporu a rozumné rady. V 5 ráno četl protokoly a uklidňoval posádku, že důležité je popsat realitu.",
+        quotes: [
+          "„Důležité je zaznamenat jak experiment vypadal, ne jak měl vypadat.“"
+        ]
+      },
+      {
+        person: "Nelča", team: "EMMC", k: 0.5, msgs: 28, tier: "Čistý zen",
+        archetype: "Nejmilejší člen mise",
+        why: "Absolutně nulová toxicita, neustálé povzbuzování, poděkování a smajlíky po celou noční hlídku.",
+        quotes: [
+          "„To musí být nějaký vesmírný šum, z toho si nic nedělej :))“",
+          "„Super, hodně štěstí!“"
+        ]
+      }
+    ];
+
+    let teamFilter = "all";
+    let selectedPerson = "Vojta";
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function kColor(k) {
+      if (k >= 7.5) return "var(--error)";
+      if (k >= 5.0) return "var(--warning)";
+      if (k >= 2.5) return "var(--chart-2)";
+      return "var(--success)";
+    }
+
+    function renderDetail(p) {
+      const el = document.getElementById("k-detail");
+      if (!p) return;
+      const teamCol = p.team === "Posádka" ? "var(--chart-1)" : "var(--chart-2)";
+      const scoreCol = kColor(p.k);
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-base font-bold">${escapeHtml(p.person)}</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">${escapeHtml(p.archetype)}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full font-medium border border-[var(--border)]" style="color:${teamCol}">${p.team}</span>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+          <div>
+            <div class="text-[var(--muted-foreground)]">K-faktor</div>
+            <div class="text-xs font-medium mt-0.5" style="color:${scoreCol}">${escapeHtml(p.tier)}</div>
+          </div>
+          <div class="text-2xl font-bold font-mono tabular-nums" style="color:${scoreCol}">${p.k.toFixed(1)}<span class="text-xs text-[var(--muted-foreground)] font-normal"> / 10</span></div>
+        </div>
+
+        <p class="text-[var(--foreground)] leading-relaxed">${escapeHtml(p.why)}</p>
+
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)] font-medium">Důkazní materiál (${p.msgs} zpráv celkem):</div>
+          ${p.quotes.map(q => `
+            <blockquote class="p-2 rounded bg-[var(--card)] border-l-2 italic text-[var(--foreground)] leading-snug" style="border-left-color:${scoreCol}">
+              ${escapeHtml(q)}
+            </blockquote>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderBars() {
+      const container = document.getElementById("k-bars");
+      const list = K_DATA.filter(p => teamFilter === "all" || p.team === teamFilter);
+
+      container.innerHTML = list.map((p, idx) => {
+        const pct = Math.max(3, (p.k / 10) * 100);
+        const barCol = kColor(p.k);
+        const dotCol = p.team === "Posádka" ? "var(--chart-1)" : "var(--chart-2)";
+        const isSel = p.person === selectedPerson;
+        return `
+          <div class="bar-row flex items-center gap-3 px-2.5 py-1.5 rounded-lg cursor-pointer ${isSel ? 'ring-1 ring-[var(--primary)] bg-[var(--background)]' : ''}" data-person="${escapeHtml(p.person)}">
+            <div class="w-5 text-xs text-right text-[var(--muted-foreground)] tabular-nums">${idx + 1}.</div>
+            <div class="w-24 shrink-0 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${dotCol}" title="${p.team}"></span>
+              <span class="text-xs font-medium truncate">${escapeHtml(p.person)}</span>
+            </div>
+            <div class="flex-1 h-5 bg-[var(--background)] rounded overflow-hidden border border-[var(--border)] relative">
+              <div class="absolute inset-y-0 left-1/4 w-px bg-[var(--border)] opacity-60"></div>
+              <div class="absolute inset-y-0 left-1/2 w-px bg-[var(--border)] opacity-60"></div>
+              <div class="absolute inset-y-0 left-3/4 w-px bg-[var(--border)] opacity-60"></div>
+              <div class="h-full rounded-r transition-all duration-300 relative z-10" style="width:${pct}%; background:${barCol}; opacity:0.88"></div>
+            </div>
+            <div class="w-16 text-right text-xs font-mono font-bold tabular-nums">${p.k.toFixed(1)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const active = list.find(p => p.person === selectedPerson) || list[0];
+      if (active) {
+        selectedPerson = active.person;
+        renderDetail(active);
+      }
+
+      container.querySelectorAll(".bar-row").forEach(row => {
+        const pick = () => {
+          selectedPerson = row.dataset.person;
+          const p = K_DATA.find(x => x.person === selectedPerson);
+          if (p) renderDetail(p);
+          container.querySelectorAll(".bar-row").forEach(r => r.classList.remove("ring-1", "ring-[var(--primary)]", "bg-[var(--background)]"));
+          row.classList.add("ring-1", "ring-[var(--primary)]", "bg-[var(--background)]");
+        };
+        row.addEventListener("mouseenter", pick);
+        row.addEventListener("click", pick);
+      });
+    }
+
+    document.querySelectorAll(".team-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        teamFilter = btn.dataset.team;
+        document.querySelectorAll(".team-btn").forEach(b => {
+          b.classList.remove("active");
+          b.classList.add("text-[var(--muted-foreground)]");
+        });
+        btn.classList.add("active");
+        btn.classList.remove("text-[var(--muted-foreground)]");
+        renderBars();
+      });
+    });
+
+    renderBars();
+  </script>
+</body>
+</html>
